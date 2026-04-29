@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TrainerPro</title>
+<style>
+/* ─── DESIGN TOKENS (OKLCH — impeccable pattern) ─────────────────────────── */
+:root {
+  /* Surfaces: tinted neutrals, not pure black (impeccable anti-pattern fix) */
+  --surface-0:  oklch(5.5% 0.018 18);
+  --surface-1:  oklch(9%   0.016 18);
+  --surface-2:  oklch(12%  0.014 18);
+  --surface-3:  oklch(16%  0.012 18);
+  --border:     oklch(22%  0.010 18);
+  --border-sub: oklch(18%  0.009 18);
+
+  /* Accent: neon red in OKLCH for perceptual uniformity */
+  --red:        oklch(57% 0.23 25);
+  --red-dim:    oklch(57% 0.23 25 / 0.15);
+  --red-glow:   oklch(57% 0.23 25 / 0.35);
+
+  /* Semantic */
+  --green:      oklch(72% 0.18 145);
+  --green-dim:  oklch(72% 0.18 145 / 0.13);
+  --amber:      oklch(78% 0.16 70);
+  --amber-dim:  oklch(78% 0.16 70 / 0.12);
+  --amber-border: oklch(78% 0.16 70 / 0.3);
+
+  /* Text */
+  --text-1: oklch(96% 0.006 18);
+  --text-2: oklch(62% 0.010 18);
+  --text-3: oklch(42% 0.008 18);
+
+  /* Motion (ui-ux-pro-max: 200-300ms smooth) */
+  --ease-out:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:   cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast:  180ms;
+  --dur-mid:   260ms;
+
+  /* Geometry */
+  --r-sm:  10px;
+  --r-md:  14px;
+  --r-lg:  18px;
+  --r-xl:  22px;
+  --nav-h: 68px;
+  --safe:  env(safe-area-inset-bottom, 0px);
+}
+
+/* ─── RESET & BASE ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--surface-0); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  background: var(--surface-0);
+  color: var(--text-1);
+  min-height: 100svh;
+  overflow-x: hidden;
+  padding-bottom: calc(var(--nav-h) + var(--safe) + 20px);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+button { border: none; cursor: pointer; font-family: inherit; }
+input, select { font-family: inherit; }
+::-webkit-scrollbar { display: none; }
+
+/* ─── HEADER (glassmorphism — ui-ux-pro-max) ────────────────────────────── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  padding: 14px 20px 12px;
+  background: oklch(5.5% 0.018 18 / 0.85);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid var(--border-sub);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-brand { display: flex; flex-direction: column; gap: 2px; }
+.header-brand h1 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text-1);
+  line-height: 1;
+}
+.header-brand span {
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.1px;
+}
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.icon-btn:active { transform: scale(0.88); background: var(--red-dim); color: var(--red); border-color: var(--red); }
+
+/* ─── BOTTOM NAV (glassmorphism) ─────────────────────────────────────────── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe));
+  padding-bottom: var(--safe);
+  background: oklch(7% 0.016 18 / 0.92);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-top: 1px solid var(--border-sub);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 1000;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 18px;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-3);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.nav-item.active { color: var(--red); }
+.nav-item.active svg { filter: drop-shadow(0 0 6px var(--red-glow)); }
+.nav-item svg { width: 22px; height: 22px; transition: transform var(--dur-mid) var(--ease-out); }
+.nav-item:active svg { transform: scale(0.85); }
+
+/* ─── FAB ─────────────────────────────────────────────────────────────────── */
+.fab {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--safe) + 14px);
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px var(--red-glow), 0 0 0 1px oklch(57% 0.23 25 / 0.4);
+  z-index: 500;
+  transition: transform var(--dur-mid) var(--ease-out), box-shadow var(--dur-mid) var(--ease-out);
+}
+.fab:active { transform: scale(0.88); box-shadow: 0 2px 10px var(--red-glow); }
+.fab svg { width: 24px; height: 24px; }
+
+/* ─── PAGES ──────────────────────────────────────────────────────────────── */
+.page { display: none; animation: fadeUp var(--dur-mid) var(--ease-out); }
+.page.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── HOME PAGE ──────────────────────────────────────────────────────────── */
+#page-home { padding: 0; }
+
+/* Bento grid (ui-ux-pro-max pattern) */
+.bento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 16px 0;
+}
+.bento-cell {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.bento-cell.span2 { grid-column: span 2; }
+.bento-cell.accent {
+  background: var(--red-dim);
+  border-color: oklch(57% 0.23 25 / 0.3);
+}
+.bento-cell.warn {
+  background: var(--amber-dim);
+  border-color: var(--amber-border);
+}
+.bento-value {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  color: var(--text-1);
+}
+.bento-cell.accent .bento-value { color: var(--red); }
+.bento-cell.warn  .bento-value  { color: var(--amber); }
+.bento-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.bento-cell.revenue .bento-value {
+  font-size: 36px;
+  color: var(--text-1);
+}
+
+/* ─── HOME SECTIONS ──────────────────────────────────────────────────────── */
+.home-sections { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+.section-block {
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.section-block-schedule { background: var(--surface-1); }
+.section-block-payments {
+  background: var(--amber-dim);
+  border-color: var(--amber-border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border-sub);
+}
+.section-block-payments .section-head { border-color: var(--amber-border); }
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: var(--text-1);
+}
+.section-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.dot-red   { background: var(--red);   box-shadow: 0 0 6px var(--red-glow); }
+.dot-amber { background: var(--amber); box-shadow: 0 0 6px oklch(78% 0.16 70 / 0.4); }
+
+.section-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.1px;
+}
+.badge-red   { background: var(--red-dim);   color: var(--red);   border: 1px solid oklch(57% 0.23 25 / 0.3); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+
+.section-body { padding: 10px 12px 12px; }
+
+/* ─── TIMELINE (impeccable: no nested cards for schedule) ────────────────── */
+.timeline { display: flex; flex-direction: column; position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 10px;
+  bottom: 10px;
+  width: 1.5px;
+  background: linear-gradient(to bottom, var(--red-dim), transparent);
+}
+.timeline-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease-out);
+  position: relative;
+}
+.timeline-item:active { opacity: 0.6; }
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+  margin-left: 20px;
+  box-shadow: 0 0 0 3px var(--red-dim);
+  z-index: 1;
+}
+.timeline-dot.warn { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-dim); }
+.timeline-time {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--red);
+  min-width: 42px;
+  letter-spacing: -0.3px;
+}
+.timeline-info { flex: 1; min-width: 0; }
+.timeline-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timeline-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 1px;
+}
+.timeline-arrow {
+  color: var(--text-3);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* ─── PAYMENT ITEMS ──────────────────────────────────────────────────────── */
+.pay-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--amber-border);
+  cursor: default;
+}
+.pay-item:last-child { border-bottom: none; }
+.pay-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: oklch(57% 0.23 25 / 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  flex-shrink: 0;
+  letter-spacing: -0.3px;
+}
+.pay-info { flex: 1; min-width: 0; }
+.pay-name { font-size: 14px; font-weight: 600; letter-spacing: -0.1px; }
+.pay-date { font-size: 11px; color: var(--amber); margin-top: 1px; font-weight: 500; }
+.pay-date.overdue { color: var(--red); }
+.pay-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.pay-value { font-size: 13px; font-weight: 700; color: var(--text-1); }
+.pay-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--green-dim);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid oklch(72% 0.18 145 / 0.3);
+  transition: all var(--dur-fast) var(--ease-out);
+  letter-spacing: 0.1px;
+}
+.pay-btn:active { transform: scale(0.9); }
+
+/* ─── EMPTY STATE ─────────────────────────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+/* ─── GENERIC PAGE PADDING ──────────────────────────────────────────────── */
+.page-inner { padding: 16px; }
+
+/* ─── SECTION TITLE ──────────────────────────────────────────────────────── */
+.sec-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-1);
+}
+.sec-title span { font-size: 12px; color: var(--text-3); font-weight: 400; letter-spacing: 0; }
+
+/* ─── WEEK NAV ───────────────────────────────────────────────────────────── */
+.week-nav {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 14px;
+  overflow-x: auto;
+}
+.day-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  min-width: 48px;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.day-tab.active {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 18px var(--red-glow);
+}
+.day-tab .dn { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--text-3); letter-spacing: 0.5px; }
+.day-tab.active .dn { color: oklch(100% 0 0 / 0.75); }
+.day-tab .dd { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; }
+.day-tab .dw { width: 4px; height: 4px; border-radius: 50%; background: var(--red); margin-top: 2px; }
+.day-tab.active .dw { background: #fff; }
+
+/* ─── SCHEDULE PAGE ITEMS ────────────────────────────────────────────────── */
+.schedule-list { padding: 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.sched-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.sched-item:active { border-color: var(--red); background: var(--surface-2); transform: scale(0.98); }
+.sched-time { font-size: 14px; font-weight: 700; color: var(--red); min-width: 46px; letter-spacing: -0.3px; }
+.sched-info { flex: 1; }
+.sched-name { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+.sched-sub  { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+/* ─── CLIENT LIST ────────────────────────────────────────────────────────── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.search-bar:focus-within { border-color: var(--red); }
+.search-bar input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-1);
+  font-size: 14px;
+  outline: none;
+}
+.search-bar input::placeholder { color: var(--text-3); }
+.search-bar svg { width: 16px; height: 16px; color: var(--text-3); flex-shrink: 0; }
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.filter-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.filter-chip.active { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+.client-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.client-row:active { border-color: var(--red); transform: scale(0.98); }
+.client-av {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--red), oklch(57% 0.23 25 / 0.6));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: #fff;
+}
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+.client-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.status-pill {
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.pill-green { background: var(--green-dim); color: var(--green); }
+.pill-red   { background: var(--red-dim);   color: var(--red); }
+.pill-amber { background: var(--amber-dim); color: var(--amber); }
+
+/* ─── PAYMENTS PAGE ──────────────────────────────────────────────────────── */
+.revenue-hero {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.revenue-hero::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, var(--red-glow), transparent 70%);
+  pointer-events: none;
+}
+.rev-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.rev-value { font-size: 38px; font-weight: 800; letter-spacing: -2px; margin-top: 4px; line-height: 1; }
+.rev-sub   { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+.payment-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 8px;
+}
+.pay-ic {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ic-due     { background: var(--amber-dim); color: var(--amber); }
+.ic-overdue { background: var(--red-dim);   color: var(--red); }
+.ic-paid    { background: var(--green-dim); color: var(--green); }
+
+/* ─── MODAL ──────────────────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: oklch(0% 0 0 / 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--surface-1);
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  max-width: 480px;
+  max-height: 92svh;
+  overflow-y: auto;
+  padding: 20px 18px calc(20px + var(--safe));
+  animation: slideUp var(--dur-mid) var(--ease-out);
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto 18px;
+}
+.modal-title { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 20px; }
+
+/* Form */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.form-input {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-1);
+  font-size: 15px;
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-dim); }
+.form-input::placeholder { color: var(--text-3); }
+select.form-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.days-selector { display: flex; gap: 6px; flex-wrap: wrap; }
+.day-chip {
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.day-chip.selected { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+.day-times { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.day-time-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  background: var(--surface-0);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.day-time-label { font-size: 12px; font-weight: 700; color: var(--red); min-width: 28px; text-transform: uppercase; }
+.day-time-input { flex: 1; background: none; border: none; color: var(--text-1); font-size: 15px; font-weight: 600; outline: none; }
+
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.btn-primary:active { transform: scale(0.97); opacity: 0.88; }
+.btn-secondary {
+  width: 100%;
+  padding: 13px;
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid oklch(57% 0.23 25 / 0.25);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+.btn-ghost {
+  width: 100%;
+  padding: 13px;
+  background: none;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* ─── DETAIL PAGE ─────────────────────────────────────────────────────────── */
+.detail-hero {
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+.detail-av {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--red), oklch(57% 0.23 25 / 0.5));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+}
+.detail-name { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.detail-rows { padding: 0 16px; }
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-sub);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { font-size: 13px; color: var(--text-3); }
+.detail-val { font-size: 14px; font-weight: 600; letter-spacing: -0.2px; }
+.schedule-grid { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 10px; }
+.sched-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.sched-day  { font-size: 12px; color: var(--text-2); font-weight: 600; }
+.sched-hour { font-size: 14px; font-weight: 700; color: var(--red); }
+.detail-actions { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ─── NOTIFICATIONS ──────────────────────────────────────────────────────── */
+.notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-bottom: 8px;
+}
+.notif-pip {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+  margin-top: 5px;
+  box-shadow: 0 0 6px var(--red-glow);
+}
+.notif-text { font-size: 13px; line-height: 1.45; color: var(--text-1); }
+.notif-time { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+
+/* ─── TOAST ──────────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  top: 16px; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 5000;
+  transition: transform var(--dur-mid) var(--ease-out);
+  white-space: nowrap;
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.5);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error   { border-color: var(--red);   color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-brand">
+    <h1>Helton Gomes</h1>
+    <span id="headerDate"></span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="showNotifications()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ── PAGE: HOME ─────────────────────────────────────────────────────────── -->
+<div class="page active" id="page-home">
+
+  <!-- Bento grid stats -->
+  <div class="bento">
+    <div class="bento-cell accent">
+      <div class="bento-value" id="statClients">0</div>
+      <div class="bento-label">Alunos Ativos</div>
+    </div>
+    <div class="bento-cell">
+      <div class="bento-value" id="statToday">0</div>
+      <div class="bento-label">Treinos Hoje</div>
+    </div>
+    <div class="bento-cell span2 revenue">
+      <div class="bento-label">Receita Mensal</div>
+      <div class="bento-value" id="statRevenue">R$ 0</div>
+    </div>
+    <div class="bento-cell warn span2">
+      <div class="bento-value" id="statOverdue" style="font-size:22px">0 atrasados</div>
+      <div class="bento-label">Pagamentos vencidos</div>
+    </div>
+  </div>
+
+  <div class="home-sections">
+
+    <!-- Agenda de Hoje -->
+    <div class="section-block section-block-schedule">
+      <div class="section-head">
+        <div class="section-label">
+          <span class="section-dot dot-red"></span>
+          Agenda de Hoje
+        </div>
+        <span class="section-badge badge-red" id="todayCount">0 sessões</span>
+      </div>
+      <div class="section-body">
+        <div class="timeline" id="todaySchedule"></div>
+      </div>
+    </div>
+
+    <!-- Cobranças Pendentes -->
+    <div class="section-block section-block-payments">
+      <div class="section-head">
+        <div class="section-label">
+          <span class="section-dot dot-amber"></span>
+          Cobranças Pendentes
+        </div>
+        <span class="section-badge badge-amber" id="paymentCount">0 alertas</span>
+      </div>
+      <div class="section-body">
+        <div id="upcomingPayments"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── PAGE: SCHEDULE ─────────────────────────────────────────────────────── -->
+<div class="page" id="page-schedule">
+  <div style="padding:16px 16px 8px">
+    <div class="sec-title">Agenda Semanal</div>
+  </div>
+  <div class="week-nav" id="weekNav"></div>
+  <div class="schedule-list" id="daySchedule"></div>
+</div>
+
+<!-- ── PAGE: CLIENTS ──────────────────────────────────────────────────────── -->
+<div class="page" id="page-clients">
+  <div class="page-inner">
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Buscar aluno…" id="searchInput" oninput="filterClients()">
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip active" onclick="setFilter('all',this)">Todos</button>
+      <button class="filter-chip" onclick="setFilter('active',this)">Ativos</button>
+      <button class="filter-chip" onclick="setFilter('inactive',this)">Inativos</button>
+    </div>
+    <div id="clientList"></div>
+  </div>
+</div>
+
+<!-- ── PAGE: PAYMENTS ─────────────────────────────────────────────────────── -->
+<div class="page" id="page-payments">
+  <div class="page-inner">
+    <div class="revenue-hero">
+      <div class="rev-label">Receita do Mês</div>
+      <div class="rev-value" id="monthRevenue">R$ 0</div>
+      <div class="rev-sub" id="revenueDetail"></div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip active" onclick="setPaymentFilter('all',this)">Todos</button>
+      <button class="filter-chip" onclick="setPaymentFilter('overdue',this)">Atrasados</button>
+      <button class="filter-chip" onclick="setPaymentFilter('upcoming',this)">Próximos</button>
+      <button class="filter-chip" onclick="setPaymentFilter('paid',this)">Pagos</button>
+    </div>
+    <div id="paymentList"></div>
+  </div>
+</div>
+
+<!-- ── PAGE: NOTIFICATIONS ────────────────────────────────────────────────── -->
+<div class="page" id="page-notifications">
+  <div class="page-inner">
+    <div class="sec-title">Lembretes & Alertas</div>
+    <div id="notificationList"></div>
+  </div>
+</div>
+
+<!-- ── PAGE: CLIENT DETAIL ────────────────────────────────────────────────── -->
+<div class="page" id="page-detail">
+  <div id="clientDetail"></div>
+</div>
+
+<!-- ── BOTTOM NAV ─────────────────────────────────────────────────────────── -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="navigate('home')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nav-item" onclick="navigate('schedule')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+    <span>Agenda</span>
+  </button>
+  <button class="nav-item" onclick="navigate('clients')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    <span>Alunos</span>
+  </button>
+  <button class="nav-item" onclick="navigate('payments')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+    <span>Pagamentos</span>
+  </button>
+</nav>
+
+<button class="fab" onclick="openNewClientModal()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</button>
+
+<!-- ── MODAL: NEW / EDIT CLIENT ───────────────────────────────────────────── -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Novo Aluno</div>
+    <form id="clientForm" onsubmit="saveClient(event)">
+      <input type="hidden" id="editingId">
+      <div class="form-group">
+        <label class="form-label">Nome</label>
+        <input type="text" class="form-input" id="inputName" placeholder="Nome completo" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dias de Treino</label>
+        <div class="days-selector" id="daysSelector">
+          <span class="day-chip" data-day="seg">Seg</span>
+          <span class="day-chip" data-day="ter">Ter</span>
+          <span class="day-chip" data-day="qua">Qua</span>
+          <span class="day-chip" data-day="qui">Qui</span>
+          <span class="day-chip" data-day="sex">Sex</span>
+          <span class="day-chip" data-day="sab">Sáb</span>
+        </div>
+      </div>
+      <div class="form-group" id="dayTimesGroup" style="display:none">
+        <label class="form-label">Horário por Dia</label>
+        <div class="day-times" id="dayTimesList"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de Plano</label>
+        <select class="form-input" id="inputPlan">
+          <option value="mensal">Mensal</option>
+          <option value="trimestral">Trimestral</option>
+          <option value="semestral">Semestral</option>
+          <option value="avulso">Avulso</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input type="number" class="form-input" id="inputPrice" placeholder="200" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dia de Vencimento</label>
+        <input type="number" class="form-input" id="inputDueDay" placeholder="10" min="1" max="31" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" id="inputStatus">
+          <option value="active">Ativo</option>
+          <option value="inactive">Inativo</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary" id="btnSave">Salvar Aluno</button>
+      <button type="button" class="btn-secondary" id="btnDelete" style="display:none" onclick="deleteClient()">Remover Aluno</button>
+      <button type="button" class="btn-ghost" onclick="closeModal()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ─── CONSTANTS ────────────────────────────────────────────────────────────── */
+const STORAGE_KEY = 'trainerpro_v2';
+const DAYS_ORDER = ['seg','ter','qua','qui','sex','sab','dom'];
+const DAYS_MAP   = { 0:'dom', 1:'seg', 2:'ter', 3:'qua', 4:'qui', 5:'sex', 6:'sab' };
+const DAYS_FULL  = { seg:'Segunda', ter:'Terça', qua:'Quarta', qui:'Quinta', sex:'Sexta', sab:'Sábado', dom:'Domingo' };
+
+/* ─── DATA ─────────────────────────────────────────────────────────────────── */
+function getClients() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  const list = raw ? JSON.parse(raw) : [];
+  return list.map(c => {
+    if (!c.schedule) {
+      const s = {};
+      (c.days||[]).forEach(d => { s[d] = c.time || '07:00'; });
+      return { ...c, schedule: s };
+    }
+    return c;
+  });
+}
+function saveClients(c) { localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); }
+
+/* ─── STATE ────────────────────────────────────────────────────────────────── */
+let currentPage = 'home';
+let clientFilter = 'all';
+let payFilter = 'all';
+let selectedDay = new Date().getDay();
+
+/* ─── NAV ──────────────────────────────────────────────────────────────────── */
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n,i) => {
+    n.classList.toggle('active', ['home','schedule','clients','payments'][i] === page);
+  });
+  renderPage();
+}
+function showNotifications() {
+  currentPage = 'notifications';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-notifications').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  renderNotifications();
+}
+function renderPage() {
+  if (currentPage === 'home')     renderHome();
+  if (currentPage === 'schedule') renderSchedule();
+  if (currentPage === 'clients')  renderClients();
+  if (currentPage === 'payments') renderPayments();
+}
+
+/* ─── HELPERS ──────────────────────────────────────────────────────────────── */
+const initials = name => name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase();
+const currency = val  => 'R$ ' + Number(val).toLocaleString('pt-BR');
+const dayTime  = (c,d) => c.schedule?.[d] || '—';
+const isOverdue  = c => c.status==='active' && !c.paidThisMonth && new Date().getDate() > c.dueDay;
+const isUpcoming = c => {
+  if (c.status!=='active' || c.paidThisMonth) return false;
+  const d = c.dueDay - new Date().getDate();
+  return d >= 0 && d <= 5;
+};
+const todayKey = () => DAYS_MAP[new Date().getDay()];
+const todayList = () => getClients()
+  .filter(c => c.status==='active' && c.days.includes(todayKey()))
+  .sort((a,b) => dayTime(a,todayKey()).localeCompare(dayTime(b,todayKey())));
+
+/* ─── RENDER: HOME ─────────────────────────────────────────────────────────── */
+function renderHome() {
+  const clients = getClients();
+  const active  = clients.filter(c => c.status==='active');
+  const today   = todayList();
+  const overdue = active.filter(c => isOverdue(c));
+  const revenue = active.reduce((s,c) => s + Number(c.price), 0);
+  const tk      = todayKey();
+
+  document.getElementById('statClients').textContent = active.length;
+  document.getElementById('statToday').textContent   = today.length;
+  document.getElementById('statRevenue').textContent = currency(revenue);
+  document.getElementById('statOverdue').textContent = `${overdue.length} atrasado${overdue.length !== 1 ? 's' : ''}`;
+  document.getElementById('todayCount').textContent  = `${today.length} sessão${today.length !== 1 ? 'ões' : ''}`;
+
+  // Timeline
+  document.getElementById('todaySchedule').innerHTML = today.length
+    ? today.map(c => `
+      <div class="timeline-item" onclick="showClientDetail('${c.id}')">
+        <div class="timeline-dot ${isOverdue(c) ? 'warn' : ''}"></div>
+        <div class="timeline-time">${dayTime(c,tk)}</div>
+        <div class="timeline-info">
+          <div class="timeline-name">${c.name}</div>
+          <div class="timeline-sub">${c.plan} · ${currency(c.price)}</div>
+        </div>
+        <div class="timeline-arrow">›</div>
+      </div>`).join('')
+    : '<div class="empty">Nenhum treino hoje</div>';
+
+  // Payments
+  const pending = active.filter(c => isOverdue(c) || isUpcoming(c)).slice(0,6);
+  document.getElementById('paymentCount').textContent = `${pending.length} alerta${pending.length !== 1 ? 's' : ''}`;
+
+  document.getElementById('upcomingPayments').innerHTML = pending.length
+    ? pending.map(c => {
+        const od = isOverdue(c);
+        return `
+        <div class="pay-item">
+          <div class="pay-avatar">${initials(c.name)}</div>
+          <div class="pay-info">
+            <div class="pay-name">${c.name}</div>
+            <div class="pay-date ${od?'overdue':''}">${od ? 'Atrasado' : `Vence dia ${c.dueDay}`}</div>
+          </div>
+          <div class="pay-right">
+            <div class="pay-value">${currency(c.price)}</div>
+            <button class="pay-btn" onclick="markPaid('${c.id}')">Receber</button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Nenhum pagamento pendente</div>';
+}
+
+/* ─── RENDER: SCHEDULE ─────────────────────────────────────────────────────── */
+function renderSchedule() {
+  const today = new Date();
+  const sow = new Date(today);
+  sow.setDate(today.getDate() - today.getDay() + 1);
+
+  let wh = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(sow);
+    d.setDate(sow.getDate() + i);
+    const dk = DAYS_ORDER[i];
+    const cnt = getClients().filter(c => c.status==='active' && c.days.includes(dk)).length;
+    const isAct = (selectedDay === i+1) || (selectedDay === 0 && i === 6);
+    wh += `
+      <div class="day-tab ${isAct?'active':''}" onclick="selectDay(${i})">
+        <span class="dn">${dk}</span>
+        <span class="dd">${d.getDate()}</span>
+        ${cnt ? '<span class="dw"></span>' : ''}
+      </div>`;
+  }
+  document.getElementById('weekNav').innerHTML = wh;
+
+  const dk = DAYS_ORDER[selectedDay === 0 ? 6 : selectedDay - 1];
+  const list = getClients()
+    .filter(c => c.status==='active' && c.days.includes(dk))
+    .sort((a,b) => dayTime(a,dk).localeCompare(dayTime(b,dk)));
+
+  document.getElementById('daySchedule').innerHTML = list.length
+    ? list.map(c => `
+      <div class="sched-item" onclick="showClientDetail('${c.id}')">
+        <div class="sched-time">${dayTime(c,dk)}</div>
+        <div class="sched-info">
+          <div class="sched-name">${c.name}</div>
+          <div class="sched-sub">${c.plan} · ${currency(c.price)}</div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Nenhum treino neste dia</div>';
+}
+
+function selectDay(i) {
+  selectedDay = i === 6 ? 0 : i+1;
+  renderSchedule();
+}
+
+/* ─── RENDER: CLIENTS ──────────────────────────────────────────────────────── */
+function renderClients() {
+  const q = (document.getElementById('searchInput').value||'').toLowerCase();
+  let list = getClients().filter(c => c.name.toLowerCase().includes(q));
+  if (clientFilter === 'active')   list = list.filter(c => c.status==='active');
+  if (clientFilter === 'inactive') list = list.filter(c => c.status==='inactive');
+
+  document.getElementById('clientList').innerHTML = list.length
+    ? list.map(c => {
+        let cls = 'pill-green', txt = 'Ativo';
+        if (c.status==='inactive')      { cls='pill-red';   txt='Inativo'; }
+        if (c.status==='active' && isOverdue(c)) { cls='pill-amber'; txt='Pgto Atrasado'; }
+        const days = c.days.map(d => (DAYS_FULL[d]||d).slice(0,3)).join(', ');
+        return `
+        <div class="client-row" onclick="showClientDetail('${c.id}')">
+          <div class="client-av">${initials(c.name)}</div>
+          <div class="client-info">
+            <div class="client-name">${c.name}</div>
+            <div class="client-meta">${days}</div>
+          </div>
+          <span class="status-pill ${cls}">${txt}</span>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Nenhum aluno encontrado</div>';
+}
+function setFilter(f, el) {
+  clientFilter = f;
+  document.querySelectorAll('#page-clients .filter-chip').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderClients();
+}
+function filterClients() { renderClients(); }
+
+/* ─── RENDER: PAYMENTS ─────────────────────────────────────────────────────── */
+function renderPayments() {
+  const active = getClients().filter(c => c.status==='active');
+  const revenue = active.reduce((s,c) => s+Number(c.price), 0);
+  const paid    = active.filter(c => c.paidThisMonth);
+  const paidSum = paid.reduce((s,c) => s+Number(c.price), 0);
+
+  document.getElementById('monthRevenue').textContent  = currency(revenue);
+  document.getElementById('revenueDetail').textContent = `${paid.length}/${active.length} pagos · ${currency(paidSum)} recebido`;
+
+  let list = active;
+  if (payFilter==='overdue')  list = active.filter(c => isOverdue(c));
+  if (payFilter==='upcoming') list = active.filter(c => isUpcoming(c));
+  if (payFilter==='paid')     list = active.filter(c => c.paidThisMonth);
+
+  const ICON = `<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>`;
+
+  document.getElementById('paymentList').innerHTML = list.length
+    ? list.map(c => {
+        let ic='ic-due', lb=`Vence dia ${c.dueDay}`;
+        if (c.paidThisMonth)  { ic='ic-paid';    lb='Pago'; }
+        else if (isOverdue(c)) { ic='ic-overdue'; lb='Atrasado'; }
+        return `
+        <div class="payment-card">
+          <div class="pay-ic ${ic}">${ICON}</div>
+          <div class="payment-info" style="flex:1">
+            <div style="font-size:14px;font-weight:600;letter-spacing:-0.2px">${c.name}</div>
+            <div style="font-size:12px;color:var(--text-3);margin-top:2px">${lb}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-size:14px;font-weight:700">${currency(c.price)}</div>
+            ${!c.paidThisMonth ? `<button class="pay-btn" onclick="markPaid('${c.id}')">Receber</button>` : ''}
+          </div>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Nenhum pagamento nesta categoria</div>';
+}
+function setPaymentFilter(f, el) {
+  payFilter = f;
+  document.querySelectorAll('#page-payments .filter-chip').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderPayments();
+}
+function markPaid(id) {
+  const list = getClients();
+  const idx  = list.findIndex(c => c.id===id);
+  if (idx!==-1) { list[idx].paidThisMonth = true; saveClients(list); toast('Pagamento registrado!','success'); renderPage(); }
+}
+
+/* ─── RENDER: NOTIFICATIONS ────────────────────────────────────────────────── */
+function renderNotifications() {
+  const active = getClients().filter(c => c.status==='active');
+  const tk = todayKey();
+  const items = [];
+  active.filter(c=>c.days.includes(tk)).forEach(c => {
+    items.push({ text:`<strong>${c.name}</strong> — treino hoje às <strong>${dayTime(c,tk)}</strong>`, time:'Hoje' });
+  });
+  active.filter(c=>isOverdue(c)).forEach(c => {
+    items.push({ text:`Pagamento de <strong>${c.name}</strong> está atrasado (venceu dia ${c.dueDay})`, time:'Atenção' });
+  });
+  active.filter(c=>isUpcoming(c)).forEach(c => {
+    items.push({ text:`Pagamento de <strong>${c.name}</strong> vence dia ${c.dueDay}`, time:'Em breve' });
+  });
+  document.getElementById('notificationList').innerHTML = items.length
+    ? items.map(n=>`
+      <div class="notif-item">
+        <div class="notif-pip"></div>
+        <div>
+          <div class="notif-text">${n.text}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Sem notificações no momento</div>';
+}
+
+/* ─── CLIENT DETAIL ────────────────────────────────────────────────────────── */
+function showClientDetail(id) {
+  const c = getClients().find(x=>x.id===id);
+  if (!c) return;
+
+  const bc = c.status==='active' ? 'pill-green' : 'pill-red';
+  const bt = c.status==='active' ? 'Ativo' : 'Inativo';
+  const payStatus = c.paidThisMonth ? 'Pago' : isOverdue(c) ? 'Atrasado' : 'Pendente';
+  const payColor  = c.paidThisMonth ? 'var(--green)' : isOverdue(c) ? 'var(--red)' : 'var(--amber)';
+
+  const schedRows = c.days.map(d=>`
+    <div class="sched-row">
+      <span class="sched-day">${DAYS_FULL[d]||d}</span>
+      <span class="sched-hour">${dayTime(c,d)}</span>
+    </div>`).join('');
+
+  document.getElementById('clientDetail').innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-av">${initials(c.name)}</div>
+      <div class="detail-name">${c.name}</div>
+      <span class="status-pill ${bc}">${bt}</span>
+    </div>
+    <div class="detail-rows">
+      <div class="detail-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <span class="detail-key">Agenda Semanal</span>
+        <div class="schedule-grid">${schedRows}</div>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Plano</span>
+        <span class="detail-val">${c.plan.charAt(0).toUpperCase()+c.plan.slice(1)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Valor</span>
+        <span class="detail-val">${currency(c.price)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Vencimento</span>
+        <span class="detail-val">Dia ${c.dueDay}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-key">Pagamento</span>
+        <span class="detail-val" style="color:${payColor}">${payStatus}</span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-primary" onclick="openEditClientModal('${c.id}')">Editar Aluno</button>
+      ${!c.paidThisMonth && c.status==='active'
+        ? `<button class="btn-secondary" style="background:var(--green-dim);color:var(--green);border-color:oklch(72% 0.18 145/0.3)" onclick="markPaid('${c.id}');showClientDetail('${c.id}')">Marcar como Pago</button>`
+        : ''}
+      <button class="btn-ghost" onclick="navigate('clients')">← Voltar</button>
+    </div>`;
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-detail').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+}
+
+/* ─── MODAL ────────────────────────────────────────────────────────────────── */
+function rebuildTimeInputs(existing={}) {
+  const days = [...document.querySelectorAll('.day-chip.selected')].map(c=>c.dataset.day);
+  const grp  = document.getElementById('dayTimesGroup');
+  const lst  = document.getElementById('dayTimesList');
+  if (!days.length) { grp.style.display='none'; return; }
+  grp.style.display = 'block';
+  lst.innerHTML = days.map(d=>`
+    <div class="day-time-row">
+      <span class="day-time-label">${d}</span>
+      <input type="time" class="day-time-input" data-day="${d}" value="${existing[d]||''}" required>
+    </div>`).join('');
+}
+
+function openNewClientModal() {
+  document.getElementById('modalTitle').textContent = 'Novo Aluno';
+  document.getElementById('clientForm').reset();
+  document.getElementById('editingId').value = '';
+  document.getElementById('btnDelete').style.display = 'none';
+  document.getElementById('btnSave').textContent = 'Salvar Aluno';
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('dayTimesGroup').style.display = 'none';
+  document.getElementById('dayTimesList').innerHTML = '';
+  document.getElementById('clientModal').classList.add('active');
+}
+
+function openEditClientModal(id) {
+  const c = getClients().find(x=>x.id===id);
+  if (!c) return;
+  document.getElementById('modalTitle').textContent  = 'Editar Aluno';
+  document.getElementById('editingId').value         = c.id;
+  document.getElementById('inputName').value         = c.name;
+  document.getElementById('inputPlan').value         = c.plan;
+  document.getElementById('inputPrice').value        = c.price;
+  document.getElementById('inputDueDay').value       = c.dueDay;
+  document.getElementById('inputStatus').value       = c.status;
+  document.getElementById('btnDelete').style.display = 'block';
+  document.getElementById('btnSave').textContent     = 'Atualizar Aluno';
+  document.querySelectorAll('.day-chip').forEach(chip => {
+    chip.classList.toggle('selected', c.days.includes(chip.dataset.day));
+  });
+  rebuildTimeInputs(c.schedule||{});
+  document.getElementById('clientModal').classList.add('active');
+}
+
+function closeModal() { document.getElementById('clientModal').classList.remove('active'); }
+
+function saveClient(e) {
+  e.preventDefault();
+  const id   = document.getElementById('editingId').value;
+  const days = [...document.querySelectorAll('.day-chip.selected')].map(c=>c.dataset.day);
+  if (!days.length) { toast('Selecione ao menos um dia','error'); return; }
+
+  const schedule = {};
+  let missing = false;
+  document.querySelectorAll('#dayTimesList input[type="time"]').forEach(inp => {
+    if (!inp.value) { missing=true; return; }
+    schedule[inp.dataset.day] = inp.value;
+  });
+  if (missing) { toast('Preencha o horário de cada dia','error'); return; }
+
+  const data = {
+    id: id || Date.now().toString(36)+Math.random().toString(36).slice(2),
+    name:   document.getElementById('inputName').value.trim(),
+    days, schedule,
+    plan:   document.getElementById('inputPlan').value,
+    price:  document.getElementById('inputPrice').value,
+    dueDay: parseInt(document.getElementById('inputDueDay').value),
+    status: document.getElementById('inputStatus').value,
+    paidThisMonth: false
+  };
+
+  const list = getClients();
+  if (id) {
+    const idx = list.findIndex(c=>c.id===id);
+    data.paidThisMonth = list[idx].paidThisMonth;
+    list[idx] = data;
+    toast('Aluno atualizado!','success');
+  } else {
+    list.push(data);
+    toast('Aluno adicionado!','success');
+  }
+  saveClients(list);
+  closeModal();
+  renderPage();
+}
+
+function deleteClient() {
+  const id = document.getElementById('editingId').value;
+  if (!id || !confirm('Remover este aluno?')) return;
+  saveClients(getClients().filter(c=>c.id!==id));
+  closeModal();
+  toast('Aluno removido','success');
+  navigate('clients');
+}
+
+document.getElementById('daysSelector').addEventListener('click', e => {
+  if (!e.target.classList.contains('day-chip')) return;
+  e.target.classList.toggle('selected');
+  const existing = {};
+  document.querySelectorAll('#dayTimesList input[type="time"]').forEach(i => {
+    if (i.value) existing[i.dataset.day] = i.value;
+  });
+  rebuildTimeInputs(existing);
+});
+
+document.getElementById('clientModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+/* ─── TOAST ────────────────────────────────────────────────────────────────── */
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+/* ─── INIT ─────────────────────────────────────────────────────────────────── */
+function init() {
+  const now = new Date();
+  document.getElementById('headerDate').textContent =
+    now.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  selectedDay = now.getDay();
+
+  if (!localStorage.getItem(STORAGE_KEY)) {
+    const demo = [
+      { id:'c1', name:'Aluno Exemplo', days:['seg','qua','sex'], schedule:{ seg:'07:00', qua:'07:00', sex:'07:00' }, plan:'mensal', price:200, dueDay:10, status:'active', paidThisMonth:false },
+    ];
+    saveClients(demo);
+  }
+  renderHome();
+}
+init();
+</script>
+</body>
+</html>
